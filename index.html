@@ -21,7 +21,7 @@
     <meta property="og:image" content="https://rsy6318.github.io/profile.jpg">
     <meta property="og:url" content="https://rsy6318.github.io/">
     <!-- Twitter / X Card -->
-    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Siyu Ren — 3D Geometry, Generative Models &amp; Embodied AI">
     <meta name="twitter:description" content="Senior Engineer at Huawei (2012 Labs) working on embodied intelligence. 11 papers incl. ICLR, ICCV, ECCV, TPAMI; Area Chair of ICLR 2026/2027.">
     <meta name="twitter:image" content="https://rsy6318.github.io/profile.jpg">
@@ -93,7 +93,7 @@
                 <!-- 桌面端：文字在左、照片与联系方式在右。
                      order-lg-* 只作用于 lg 及以上，移动端仍保持"照片在上、文字在下"。 -->
                 <div class="col-lg-4 text-center order-lg-2 mb-4 mb-lg-0">
-                    <img src="profile.jpg" alt="Siyu Ren" class="img-fluid rounded-circle mb-3" width="400" height="300" decoding="async" style="width: 200px;">
+                    <img src="profile.jpg" alt="Siyu Ren" class="img-fluid rounded-circle mb-3" width="300" height="300" decoding="async" style="width: 200px; height: 200px; object-fit: cover;">
                     <h1 class="h3 mb-1" data-zh="任思宇">Siyu Ren</h1>
                     <!-- Contact Information -->
                     <div class="contact-info">
@@ -125,12 +125,12 @@
         </div>
     </section>
 
-    <!-- News Section: 一次显示 5 条，滚轮 / 触屏拖动整体向上滚动推进；文字可正常选中复制 -->
+    <!-- News Section: 全部条目直接展开，不再做内部滚动（避免较早的新闻被隐藏） -->
     <section id="news" class="bg-light py-4">
         <div class="container">
             <h2 class="text-start mb-4" data-zh="最新动态">News</h2>
             <div class="news-slider">
-                <ul class="news-list" tabindex="0" aria-label="News list, scrollable">
+                <ul class="news-list" aria-label="News list">
                     <li class="news-item">
                         <span class="news-date">2026.09</span>
                         <span class="news-text" data-zh="担任 ICLR 2027 领域主席（Area Chair）。">Area Chair for ICLR 2027.</span>
@@ -173,7 +173,7 @@
     </section>
 
     <!-- Publications Section -->
-    <section id="publications" class="bg-light py-5">
+    <section id="publications" class="py-5">
         <div class="container">
             <h2 class="text-start mb-4" data-zh="代表性论文">Selected Publications</h2>
 
@@ -192,7 +192,7 @@
                 </div>
                 <!-- 图片 -->
                 <div class="ms-md-4 mt-3 mt-md-0">
-                    <img src="images/survey.webp" alt="Implicit representation of 3D geometry survey teaser" class="img-fluid rounded" width="600" height="244" loading="lazy" decoding="async" style="max-height: 150px; max-width: 300px; object-fit: contain;">
+                    <img src="images/survey.webp" alt="Implicit representation of 3D geometry survey teaser" class="img-fluid rounded" width="600" height="244" loading="lazy" decoding="async" style="max-width: 340px; max-height: 190px; object-fit: contain;">
                 </div>
             </div>
         </div>
@@ -218,7 +218,7 @@
                 </div>
                 <!-- 图片 -->
                 <div class="ms-md-4 mt-3 mt-md-0">
-                    <img src="images/SIR_SNC.webp" alt="SIR-SNC sparse implicit mesh compression teaser" class="img-fluid rounded" width="600" height="203" loading="lazy" decoding="async" style="max-height: 150px; max-width: 300px; object-fit: contain;">
+                    <img src="images/SIR_SNC.webp" alt="SIR-SNC sparse implicit mesh compression teaser" class="img-fluid rounded" width="600" height="203" loading="lazy" decoding="async" style="max-width: 340px; max-height: 190px; object-fit: contain;">
                 </div>
             </div>
         </div>
@@ -244,7 +244,7 @@
                 </div>
                 <!-- 图片 -->
                 <div class="ms-md-4 mt-3 mt-md-0">
-                    <img src="images/necgs.webp" alt="NeCGS neural compression for geometry sets teaser" class="img-fluid rounded" width="600" height="280" loading="lazy" decoding="async" style="max-height: 150px; max-width: 300px; object-fit: contain;">
+                    <img src="images/necgs.webp" alt="NeCGS neural compression for geometry sets teaser" class="img-fluid rounded" width="600" height="280" loading="lazy" decoding="async" style="max-width: 340px; max-height: 190px; object-fit: contain;">
                 </div>
             </div>
         </div>
@@ -270,7 +270,7 @@
                 </div>
                 <!-- 图片 -->
                 <div class="ms-md-4 mt-3 mt-md-0">
-                    <img src="images/SALS.webp" alt="SALS shape as line segments teaser" class="img-fluid rounded" width="600" height="272" loading="lazy" decoding="async" style="max-height: 150px; max-width: 300px; object-fit: contain;">
+                    <img src="images/SALS.webp" alt="SALS shape as line segments teaser" class="img-fluid rounded" width="600" height="272" loading="lazy" decoding="async" style="max-width: 340px; max-height: 190px; object-fit: contain;">
                 </div>
             </div>
         </div>
@@ -298,7 +298,7 @@
                 </div>
                 <!-- 图片 -->
                 <div class="ms-md-4 mt-3 mt-md-0">
-                    <img src="images/dirdist.webp" alt="DDM directional distance fields teaser" class="img-fluid rounded" width="600" height="221" loading="lazy" decoding="async" style="max-height: 150px; max-width: 300px; object-fit: contain;">
+                    <img src="images/dirdist.webp" alt="DDM directional distance fields teaser" class="img-fluid rounded" width="600" height="221" loading="lazy" decoding="async" style="max-width: 340px; max-height: 190px; object-fit: contain;">
                 </div>
             </div>
         </div>
@@ -325,7 +325,7 @@
                 </div>
                 <!-- 图片 -->
                 <div class="ms-md-4 mt-3 mt-md-0">
-                    <img src="images/NCLR.webp" alt="2D-3D neural calibration for LiDAR teaser" class="img-fluid rounded" width="600" height="225" loading="lazy" decoding="async" style="max-height: 150px; max-width: 300px; object-fit: contain;">
+                    <img src="images/NCLR.webp" alt="2D-3D neural calibration for LiDAR teaser" class="img-fluid rounded" width="600" height="225" loading="lazy" decoding="async" style="max-width: 340px; max-height: 190px; object-fit: contain;">
                 </div>
             </div>
         </div>
@@ -351,7 +351,7 @@
                 </div>
                 <!-- 图片 -->
                 <div class="ms-md-4 mt-3 mt-md-0">
-                    <img src="images/RBFIM.webp" alt="RBFIM point cloud quality assessment teaser" class="img-fluid rounded" width="600" height="578" loading="lazy" decoding="async" style="max-height: 150px; max-width: 300px; object-fit: contain;">
+                    <img src="images/RBFIM.webp" alt="RBFIM point cloud quality assessment teaser" class="img-fluid rounded" width="600" height="578" loading="lazy" decoding="async" style="max-width: 340px; max-height: 190px; object-fit: contain;">
                 </div>
             </div>
         </div>
@@ -380,7 +380,7 @@
                 </div>
                 <!-- 图片 -->
                 <div class="ms-md-4 mt-3 mt-md-0">
-                    <img src="images/DynoSurf.webp" alt="DynoSurf dynamic surface reconstruction teaser" class="img-fluid rounded" width="600" height="307" loading="lazy" decoding="async" style="max-height: 150px; max-width: 300px; object-fit: contain;">
+                    <img src="images/DynoSurf.webp" alt="DynoSurf dynamic surface reconstruction teaser" class="img-fluid rounded" width="600" height="307" loading="lazy" decoding="async" style="max-width: 340px; max-height: 190px; object-fit: contain;">
                 </div>
             </div>
         </div>
@@ -406,7 +406,7 @@
                 </div>
                 <!-- 图片 -->
                 <div class="ms-md-4 mt-3 mt-md-0">
-                    <img src="images/spcv.webp" alt="Dynamic point cloud sequences as 2D videos teaser" class="img-fluid rounded" width="600" height="180" loading="lazy" decoding="async" style="max-height: 150px; max-width: 300px; object-fit: contain;">
+                    <img src="images/spcv.webp" alt="Dynamic point cloud sequences as 2D videos teaser" class="img-fluid rounded" width="600" height="180" loading="lazy" decoding="async" style="max-width: 340px; max-height: 190px; object-fit: contain;">
                 </div>
             </div>
         </div>
@@ -433,7 +433,7 @@
                 </div>
                 <!-- 图片 -->
                 <div class="ms-md-4 mt-3 mt-md-0">
-                    <img src="images/geoudf.webp" alt="GeoUDF surface reconstruction teaser" class="img-fluid rounded" width="600" height="284" loading="lazy" decoding="async" style="max-height: 150px; max-width: 300px; object-fit: contain;">
+                    <img src="images/geoudf.webp" alt="GeoUDF surface reconstruction teaser" class="img-fluid rounded" width="600" height="284" loading="lazy" decoding="async" style="max-width: 340px; max-height: 190px; object-fit: contain;">
                 </div>
             </div>
         </div>
@@ -460,7 +460,7 @@
                 </div>
                 <!-- 图片 -->
                 <div class="ms-md-4 mt-3 mt-md-0">
-                    <img src="images/corri2p.webp" alt="CorrI2P image-to-point-cloud registration teaser" class="img-fluid rounded" width="600" height="384" loading="lazy" decoding="async" style="max-height: 150px; max-width: 300px; object-fit: contain;">
+                    <img src="images/corri2p.webp" alt="CorrI2P image-to-point-cloud registration teaser" class="img-fluid rounded" width="600" height="384" loading="lazy" decoding="async" style="max-width: 340px; max-height: 190px; object-fit: contain;">
                 </div>
             </div>
         </div>
@@ -470,7 +470,7 @@
         </div>
     </section>
 
-    <section id="service" class="py-5">
+    <section id="service" class="bg-light py-5">
         <div class="container">
             <h2 class="text-start mb-4" data-zh="学术服务">Research Service</h2>
             <ul class="list-group" style="line-height: 1.2;">

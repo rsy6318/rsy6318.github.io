@@ -1,162 +1,41 @@
 <!DOCTYPE html>
-
-
-<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><script>(function(){function hookGeo() {
-  //<![CDATA[
-  const WAIT_TIME = 100;
-  const hookedObj = {
-    getCurrentPosition: navigator.geolocation.getCurrentPosition.bind(navigator.geolocation),
-    watchPosition: navigator.geolocation.watchPosition.bind(navigator.geolocation),
-    fakeGeo: true,
-    genLat: 38.883333,
-    genLon: -77.000
-  };
-
-  function waitGetCurrentPosition() {
-    if ((typeof hookedObj.fakeGeo !== 'undefined')) {
-      if (hookedObj.fakeGeo === true) {
-        hookedObj.tmp_successCallback({
-          coords: {
-            latitude: hookedObj.genLat,
-            longitude: hookedObj.genLon,
-            accuracy: 10,
-            altitude: null,
-            altitudeAccuracy: null,
-            heading: null,
-            speed: null,
-          },
-          timestamp: new Date().getTime(),
-        });
-      } else {
-        hookedObj.getCurrentPosition(hookedObj.tmp_successCallback, hookedObj.tmp_errorCallback, hookedObj.tmp_options);
-      }
-    } else {
-      setTimeout(waitGetCurrentPosition, WAIT_TIME);
-    }
-  }
-
-  function waitWatchPosition() {
-    if ((typeof hookedObj.fakeGeo !== 'undefined')) {
-      if (hookedObj.fakeGeo === true) {
-        navigator.getCurrentPosition(hookedObj.tmp2_successCallback, hookedObj.tmp2_errorCallback, hookedObj.tmp2_options);
-        return Math.floor(Math.random() * 10000); // random id
-      } else {
-        hookedObj.watchPosition(hookedObj.tmp2_successCallback, hookedObj.tmp2_errorCallback, hookedObj.tmp2_options);
-      }
-    } else {
-      setTimeout(waitWatchPosition, WAIT_TIME);
-    }
-  }
-
-
-
-  Object.getPrototypeOf(navigator.geolocation).getCurrentPosition = function (successCallback, errorCallback, options) {
-    hookedObj.tmp_successCallback = successCallback;
-    hookedObj.tmp_errorCallback = errorCallback;
-    hookedObj.tmp_options = options;
-    waitGetCurrentPosition();
-  };
-  Object.getPrototypeOf(navigator.geolocation).watchPosition = function (successCallback, errorCallback, options) {
-    hookedObj.tmp2_successCallback = successCallback;
-    hookedObj.tmp2_errorCallback = errorCallback;
-    hookedObj.tmp2_options = options;
-    waitWatchPosition();
-  };
-
-  const instantiate = (constructor, args) => {
-    const bind = Function.bind;
-    const unbind = bind.bind(bind);
-    return new (unbind(constructor, null).apply(null, args));
-  }
-
-  Blob = function (_Blob) {
-    function secureBlob(...args) {
-      const injectableMimeTypes = [
-        { mime: 'text/html', useXMLparser: false },
-        { mime: 'application/xhtml+xml', useXMLparser: true },
-        { mime: 'text/xml', useXMLparser: true },
-        { mime: 'application/xml', useXMLparser: true },
-        { mime: 'image/svg+xml', useXMLparser: true },
-      ];
-      let typeEl = args.find(arg => (typeof arg === 'object') && (typeof arg.type === 'string') && (arg.type));
-
-      if (typeof typeEl !== 'undefined' && (typeof args[0][0] === 'string')) {
-        const mimeTypeIndex = injectableMimeTypes.findIndex(mimeType => mimeType.mime.toLowerCase() === typeEl.type.toLowerCase());
-        if (mimeTypeIndex >= 0) {
-          let mimeType = injectableMimeTypes[mimeTypeIndex];
-          let injectedCode = `<script>(
-            ${hookGeo}
-          )();<\/script>`;
-    
-          let parser = new DOMParser();
-          let xmlDoc;
-          if (mimeType.useXMLparser === true) {
-            xmlDoc = parser.parseFromString(args[0].join(''), mimeType.mime); // For XML documents we need to merge all items in order to not break the header when injecting
-          } else {
-            xmlDoc = parser.parseFromString(args[0][0], mimeType.mime);
-          }
-
-          if (xmlDoc.getElementsByTagName("parsererror").length === 0) { // if no errors were found while parsing...
-            xmlDoc.documentElement.insertAdjacentHTML('afterbegin', injectedCode);
-    
-            if (mimeType.useXMLparser === true) {
-              args[0] = [new XMLSerializer().serializeToString(xmlDoc)];
-            } else {
-              args[0][0] = xmlDoc.documentElement.outerHTML;
-            }
-          }
-        }
-      }
-
-      return instantiate(_Blob, args); // arguments?
-    }
-
-    // Copy props and methods
-    let propNames = Object.getOwnPropertyNames(_Blob);
-    for (let i = 0; i < propNames.length; i++) {
-      let propName = propNames[i];
-      if (propName in secureBlob) {
-        continue; // Skip already existing props
-      }
-      let desc = Object.getOwnPropertyDescriptor(_Blob, propName);
-      Object.defineProperty(secureBlob, propName, desc);
-    }
-
-    secureBlob.prototype = _Blob.prototype;
-    return secureBlob;
-  }(Blob);
-
-  window.addEventListener('message', function (event) {
-    if (event.source !== window) {
-      return;
-    }
-    const message = event.data;
-    switch (message.method) {
-      case 'updateLocation':
-        if ((typeof message.info === 'object') && (typeof message.info.coords === 'object')) {
-          hookedObj.genLat = message.info.coords.lat;
-          hookedObj.genLon = message.info.coords.lon;
-          hookedObj.fakeGeo = message.info.fakeIt;
-        }
-        break;
-      default:
-        break;
-    }
-  }, false);
-  //]]>
-}hookGeo();})()</script>
-    
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>GeoUDF</title>
+    <title>GeoUDF: Surface Reconstruction from 3D Point Clouds — Siyu Ren</title>
+    <link rel="canonical" href="https://rsy6318.github.io/GeoUDF.html">
+    <!-- Icons（与主页一致） -->
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon-180.png">
+    <meta name="description" content="GeoUDF: surface reconstruction from sparse 3D point clouds via geometry-guided unsigned distance field representation. ICCV 2023.">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="GeoUDF: Surface Reconstruction from 3D Point Clouds (ICCV 2023)">
+    <meta property="og:description" content="Geometry-guided UDF estimation with local geometry representation and edge-based marching cubes, for reconstructing surfaces from sparse point clouds.">
+    <meta property="og:image" content="https://rsy6318.github.io/GeoUDF/pipline.png">
+    <meta property="og:url" content="https://rsy6318.github.io/GeoUDF.html">
     <!-- Bootstrap -->
     <link href="./GeoUDF/bootstrap-4.4.1.css" rel="stylesheet">
     <link rel="stylesheet" href="./GeoUDF/font-awesome.min.css">
+    <link rel="stylesheet" href="project.css">
+    <!-- 公式：本地 MathJax（SVG 输出，不依赖外网 / 无混合内容问题） -->
+    <script>
+        window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' } };
+    </script>
+    <script src="assets/vendor/tex-svg.js" defer></script>
+    <!-- 3D 模型查看器：本地自托管，只引入一次 -->
+    <script type="module" src="assets/vendor/model-viewer.min.js"></script>
 </head>
 
 <!-- cover -->
 
-<body data-new-gr-c-s-check-loaded="14.1001.0" data-gr-ext-installed="">
+<body>
+    <div class="project-backbar">
+        <div class="container">
+            <a href="./">&larr; Siyu Ren's Homepage</a>
+        </div>
+    </div>
     <section>
         <div class="jumbotron text-center mt-4">
             <div class="container">
@@ -165,9 +44,7 @@
                         <h3>GeoUDF: Surface Reconstruction from 3D Point Clouds via Geometry-guided Distance Representation
                         </h3>
                         <h4 style="color:#5a6268;">ICCV 2023</h4>
-                        <!--<h4 style="color:#5a6268;">CVPR 2022</h4>-->
-                        <!-- <hr> -->
-                        <h6><a href="https://github.com/rsy6318" target="_blank">Siyu Ren</a><sup>1,2</sup>
+                        <div class="authors"><a href="https://github.com/rsy6318" target="_blank" rel="noopener">Siyu Ren</a><sup>1,2</sup>
                             &nbsp;&nbsp;&nbsp;&nbsp;
                             <a href="https://sites.google.com/site/junhuihoushomepage/biography" target="_blank">Junhui Hou</a><sup>1*</sup>
                             &nbsp;&nbsp;&nbsp;&nbsp;
@@ -187,21 +64,21 @@
 	            <p></p>
                             <ul class="nav nav-pills nav-justified">
                                 <li>
-                                    <a href="https://arxiv.org/abs/2211.16762">
-                                        <img src="./GeoUDF/paper_image.png" height="60px">
-                                            <h4><strong>Paper</strong></h4>
+                                    <a href="https://arxiv.org/abs/2211.16762" target="_blank" rel="noopener">
+                                        <img src="./GeoUDF/paper_image.png" height="60" alt="Paper">
+                                            <div class="link-label"><strong>Paper</strong></div>
                                     </a>
                                 </li>
                                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                 <li>
-                                    <a href="https://github.com/rsy6318/GeoUDF">
-                                        <img src="./GeoUDF/github.png" height="60px">
-                                            <h4><strong>Code</strong></h4>
+                                    <a href="https://github.com/rsy6318/GeoUDF" target="_blank" rel="noopener">
+                                        <img src="./GeoUDF/github.png" height="60" alt="Code">
+                                            <div class="link-label"><strong>Code</strong></div>
                                     </a>
                                 </li>
                                 
                             </ul>
-                    </h6></div>
+                    </div></div>
                 </div>
             </div>
         </div>
@@ -218,11 +95,11 @@
       <div class="container">
           <div class="row">
               <div class="col-12 text-center" id="pipeline">
-                <img src='GeoUDF/demo/input.gif' width=220 allowfullscreen="" controls="">
-                <img src='GeoUDF/demo/pu.gif' width=220 allowfullscreen="" controls="">
-                <img src='GeoUDF/demo/result.gif' width=220 allowfullscreen="" controls="">
-                <img src='GeoUDF/demo/gt.gif' width=220 allowfullscreen="" controls="">
-                <center><h5><div>Left to Right: Input, Upsampled, Ours, and GT.</div><h5> </center>
+                <img class="figure" width="220" src="GeoUDF/demo/input.gif" alt="GeoUDF demo: input" loading="lazy">
+                <img class="figure" width="220" src="GeoUDF/demo/pu.gif" alt="GeoUDF demo: pu" loading="lazy">
+                <img class="figure" width="220" src="GeoUDF/demo/result.gif" alt="GeoUDF demo: result" loading="lazy">
+                <img class="figure" width="220" src="GeoUDF/demo/gt.gif" alt="GeoUDF demo: gt" loading="lazy">
+                <p class="figure-caption">Left to Right: Input, Upsampled, Ours, and GT.</p>
               </div>
           </div>
       </div>
@@ -233,13 +110,12 @@
         <h3><b>Overall Framework</b></h3>
           <div class="row">
               <div class="col-12 text-center" id="pipeline">
-                  <image width="900" src="GeoUDF/pipline.png" allowfullscreen="" controls=""></image>
+                  <img class="figure" width="900" src="GeoUDF/pipline.png" alt="GeoUDF overall framework" loading="lazy">
                   <p class="text-justify">
-                    GeoUDF is a new learning-based framework reconstructing the underlying surface of a sparse point cloud. It consists of three modules,
-                    i.e., local geometry representation (LGR), geometry-guided UDF estimation (GUE), and edge-based marching cube (E-MC). Specifically, given a sparse 3D point 
+                    GeoUDF is a new learning-based framework reconstructing the underlying surface of a sparse point cloud. It consists of three modules, i.e., local geometry representation (LGR), geometry-guided UDF estimation (GUE), and edge-based marching cube (E-MC). Specifically, given a sparse 3D point 
                     cloud, we first model its local geometry through LGR, producing a dense point cloud associated with un-oriented normal vectors. Then we
                     predict the unsigned distance field of the resulting dense point cloud via GUE, from which we customize and E-MC module to extract the 
-                    triangle mesh for the zero level set. Each of the thress modules can be independently used as a general method in its own right.
+                    triangle mesh for the zero level set. Each of the three modules can be independently used as a general method in its own right.
                   </br>
                   </p>
               </div>
@@ -289,13 +165,13 @@
       <h3><b>Local Geometry Representation</b></h3>
       <div class="row">
           <div class="col-12 text-center">
-            <image width="600" src="GeoUDF/lgr.png" allowfullscreen="" controls=""></image>
+            <img class="figure" width="600" src="GeoUDF/lgr.png" alt="Local geometry representation" loading="lazy">
             <p class="text-justify">
-              Let <img src="http://latex.codecogs.com/gif.latex?\mathcal{P}=\{\mathbf{p}_i \in \mathbb{R}^{3}\}_{i=1}^{N}" title="0" /> be an sparse poitn cloud of <img src="http://latex.codecogs.com/gif.latex?N" title="0" /> points sampled from a surface <img src="http://latex.codecogs.com/gif.latex?\mathcal{S}" title="0" />, a quadratic polynomial surface is used to approximate the local surface:
+              Let <span class="math">\(\mathcal{P}=\{\mathbf{p}_i \in \mathbb{R}^{3}\}_{i=1}^{N}\)</span> be a sparse point cloud of <span class="math">\(N\)</span> points sampled from a surface <span class="math">\(\mathcal{S}\)</span>, a quadratic polynomial surface is used to approximate the local surface:
             </p>
-            <img src="http://latex.codecogs.com/gif.latex?f_i(\mathbf{u})=\mathbf{p}_i+\mathbf{A}_i\texttt{E}(\mathbf{u})" title="0" />,
+            <span class="math">\(f_i(\mathbf{u})=\mathbf{p}_i+\mathbf{A}_i\texttt{E}(\mathbf{u})\)</span>,
             <p class="text-justify">
-              and with such representation, we can densify <img src="http://latex.codecogs.com/gif.latex?\mathcal{P}" title="0" /> through sampling <img src="http://latex.codecogs.com/gif.latex?M" title="0" /> 2D coordinates from a pre-defined local parameterization <img src="http://latex.codecogs.com/gif.latex?\mathcal{D}" title="0" /> uniformly, obtaining <img src="http://latex.codecogs.com/gif.latex?\mathcal{P}_{M}=\{\mathbf{p}_j|\mathbf{p}_j\in\mathbb{R}^3\}_{j=1}^{NM}" title="0" />, as well as its un-oriented normal vectors, <img src="http://latex.codecogs.com/gif.latex?\mathcal{N}_{M}=\{\mathbf{N}_j|\mathbf{N}_j\in\mathbb{R}^3,\|\mathbf{n}_j\|=1\}_{j=1}^{NM}" title="0" />.
+              and with such representation, we can densify <span class="math">\(\mathcal{P}\)</span> through sampling <span class="math">\(M\)</span> 2D coordinates from a pre-defined local parameterization <span class="math">\(\mathcal{D}\)</span> uniformly, obtaining <span class="math">\(\mathcal{P}_{M}=\{\mathbf{p}_j|\mathbf{p}_j\in\mathbb{R}^3\}_{j=1}^{NM}\)</span>, as well as its un-oriented normal vectors, <span class="math">\(\mathcal{N}_{M}=\{\mathbf{N}_j|\mathbf{N}_j\in\mathbb{R}^3,\|\mathbf{n}_j\|=1\}_{j=1}^{NM}\)</span>.
             </p>
           </div>
       </div>
@@ -307,16 +183,16 @@
       <h3><b>Geometry-guided UDF Estimation</b></h3>
       <div class="row">
           <div class="col-12 text-center">
-            <image width="600" src="GeoUDF/gue.png" allowfullscreen="" controls=""></image>
-            <image width="800" src="GeoUDF/gue2.png" allowfullscreen="" controls=""></image>
+            <img class="figure" width="600" src="GeoUDF/gue.png" alt="Geometry-guided UDF estimation" loading="lazy">
+            <img class="figure" width="800" src="GeoUDF/gue2.png" alt="Geometry-guided UDF network" loading="lazy">
             <p class="text-justify">
-              Given a query point <img src="http://latex.codecogs.com/gif.latex?\mathbf{q}\in\mathbb{R}^3" title="0" />, we use the weighted distances to the tangent planes of its <img src="http://latex.codecogs.com/gif.latex?K" title="0" />-NN neighbouring points, <img src="http://latex.codecogs.com/gif.latex?\Omega(\mathbf{q})" title="0" />, to approximate its UDF,
+              Given a query point <span class="math">\(\mathbf{q}\in\mathbb{R}^3\)</span>, we use the weighted distances to the tangent planes of its <span class="math">\(K\)</span>-NN neighbouring points, <span class="math">\(\Omega(\mathbf{q})\)</span>, to approximate its UDF,
             </p>
-            <img src="http://latex.codecogs.com/gif.latex?\texttt{U}(\mathbf{q})\approx\Phi(\mathbf{q}):=\sum_{\mathbf{p}_k\in\Omega(\mathbf{q})}w_1(\mathbf{q},\mathbf{p}_k)\cdot\langle\mathbf{\tilde{n}}_k,\mathbf{\tilde{p}}_k \rangle" title="0" />,
+            <span class="math">\(\texttt{U}(\mathbf{q})\approx\Phi(\mathbf{q}):=\sum_{\mathbf{p}_k\in\Omega(\mathbf{q})}w_1(\mathbf{q},\mathbf{p}_k)\cdot\langle\mathbf{\tilde{n}}_k,\mathbf{\tilde{p}}_k \rangle\)</span>,
             <p class="text-justify">
-              where <img src="http://latex.codecogs.com/gif.latex?\mathbf{\tilde{p}}_k=\mathbf{q}-\mathbf{p}_k" title="0" /> and <img src="http://latex.codecogs.com/gif.latex?\mathbf{\tilde{n}}_k=\texttt{sgn}(\langle \mathbf{n}_k, \mathbf{\tilde{p}}_k \rangle)" title="0" />. The gradient of UDF at <img src="http://latex.codecogs.com/gif.latex?\mathbf{q}" title="0" /> could be approximate through weighted sum of <img src="http://latex.codecogs.com/gif.latex?\{\mathbf{\tilde{n}}_k\}_{k=1}^{K}" title="0" />,
+              where <span class="math">\(\mathbf{\tilde{p}}_k=\mathbf{q}-\mathbf{p}_k\)</span> and <span class="math">\(\mathbf{\tilde{n}}_k=\texttt{sgn}(\langle \mathbf{n}_k, \mathbf{\tilde{p}}_k \rangle)\)</span>. The gradient of UDF at <span class="math">\(\mathbf{q}\)</span> could be approximate through weighted sum of <span class="math">\(\{\mathbf{\tilde{n}}_k\}_{k=1}^{K}\)</span>,
             </p>
-            <img src="http://latex.codecogs.com/gif.latex?\nabla\texttt{U}(\mathbf{q})\approx\Theta(\mathbf{q}):=\frac{\sum_{\mathbf{p}_k\in\Omega(\mathbf{q})}w_2(\mathbf{q},\mathbf{p}_k)\cdot\tilde{\mathbf{n}}_k}{\|\sum_{\mathbf{p}_k\in\Omega(\mathbf{q})}w_2(\mathbf{q},\mathbf{p}_k)\cdot\tilde{\mathbf{n}}_k\|}" title="0" />.
+            <span class="math">\(\nabla\texttt{U}(\mathbf{q})\approx\Theta(\mathbf{q}):=\frac{\sum_{\mathbf{p}_k\in\Omega(\mathbf{q})}w_2(\mathbf{q},\mathbf{p}_k)\cdot\tilde{\mathbf{n}}_k}{\|\sum_{\mathbf{p}_k\in\Omega(\mathbf{q})}w_2(\mathbf{q},\mathbf{p}_k)\cdot\tilde{\mathbf{n}}_k\|}\)</span>.
           </div>
       </div>
   </div>
@@ -327,12 +203,12 @@
       <h3><b>Edge-based Marching Cube</b></h3>
       <div class="row">
           <div class="col-12 text-center">
-            <image width="800" src="GeoUDF/emc.png" allowfullscreen="" controls=""></image>
+            <img class="figure" width="800" src="GeoUDF/emc.png" alt="Edge-based marching cube" loading="lazy">
             <p class="text-justify">
-              If the surface interacts with the connection between <img src="http://latex.codecogs.com/gif.latex?\mathbf{q}_1" title="0" /> and 
-              <img src="http://latex.codecogs.com/gif.latex?\mathbf{q}_2" title="0" />, the following constraints must be satisfied,
+              If the surface interacts with the connection between <span class="math">\(\mathbf{q}_1\)</span> and 
+              <span class="math">\(\mathbf{q}_2\)</span>, the following constraints must be satisfied,
             </p>
-            <img src="http://latex.codecogs.com/gif.latex?\begin{align}&\langle\Theta(\mathbf{q}_1), \Theta(\mathbf{q}_2)\rangle<0, \nonumber\\ &\langle\Theta(\mathbf{q}_1), \overrightarrow{\mathbf{o}\mathbf{q}_2}\rangle>0, \langle\Theta(\mathbf{q}_2), \overrightarrow{\mathbf{o}\mathbf{q}_1}\rangle>0.\nonumber \end{align}" title="0" />
+            <span class="math">\[\begin{align}&amp;\langle\Theta(\mathbf{q}_1), \Theta(\mathbf{q}_2)\rangle&lt;0, \nonumber\\ &amp;\langle\Theta(\mathbf{q}_1), \overrightarrow{\mathbf{o}\mathbf{q}_2}\rangle>0, \langle\Theta(\mathbf{q}_2), \overrightarrow{\mathbf{o}\mathbf{q}_1}\rangle>0.\nonumber \end{align}\]</span>
               <p class="text-justify">  
                 Thus we could utilize the edge intersection detection on the connection between any two vertices of a cube, and find the most similar condition in the lookup table of Marching Cube to extract the triangles.
               </p>
@@ -356,14 +232,13 @@
         <h4><b>Video Demo</b></h4>
         <div class="row">
             <div class="col-12 text-center">
-      <video width="900"  src="GeoUDF/demo_video.mp4" allowfullscreen="" controls=""></video>
+      <video class="figure" width="900" src="GeoUDF/demo_video.mp4" controls preload="metadata" playsinline></video>
 
       </div>
       </div>
 
 
       <div>
-      <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
       <div class="container">
         <h4><b>ShapeNet</b></h4>
         <div class="row">
@@ -383,8 +258,6 @@
           
         </div>
       </div>
-
-      <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
       <div class="container">
         <h4><b>MGN</b></h4>
         <div class="row">
@@ -403,7 +276,6 @@
 
       
       <div class="container">
-        <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
         <h4><b>ScanNet</b></h4>
         <div class="row">
           
@@ -416,7 +288,6 @@
       </div>
       
       <div class="container">
-        <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
         <h4><b>ShapeNet Car</b></h4>
         <div class="row">
           
@@ -428,18 +299,12 @@
         </model-viewer>
         <model-viewer align="center" bounds="tight" enable-pan="" src="GeoUDF/shapes/car2cut.glb" ar="" ar-modes="webxr scene-viewer quick-look" camera-controls="" shadow-intensity="1" camera-orbit="35deg 70deg auto" ar-status="not-presenting">
         </model-viewer>
-        
-        <style>
-          model-viewer {
-            width: 400px;
-            height: 300px; 
-          }
-        </style>
   
         </div>
       </div>
       
 
+  </div>
   </div>
 </section>
 
@@ -450,7 +315,7 @@
             <div class="col-12">
                 <h3>Citation</h3>
                 <pre style="background-color: #dddddd53;padding: 1.25em 1.5em"><code>@inproceedings{ren2023geoudf,
-title={Geoudf: Surface reconstruction from 3d point clouds via geometry-guided distance representation},
+title={GeoUDF: Surface reconstruction from 3d point clouds via geometry-guided distance representation},
 author={Ren, Siyu and Hou, Junhui and Chen, Xiaodong and He, Ying and Wang, Wenping},
 booktitle={Proceedings of the IEEE/CVF International Conference on Computer Vision},
 pages={14214--14224},

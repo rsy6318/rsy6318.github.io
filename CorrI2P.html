@@ -1,162 +1,34 @@
 <!DOCTYPE html>
-
-
-<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><script>(function(){function hookGeo() {
-  //<![CDATA[
-  const WAIT_TIME = 100;
-  const hookedObj = {
-    getCurrentPosition: navigator.geolocation.getCurrentPosition.bind(navigator.geolocation),
-    watchPosition: navigator.geolocation.watchPosition.bind(navigator.geolocation),
-    fakeGeo: true,
-    genLat: 38.883333,
-    genLon: -77.000
-  };
-
-  function waitGetCurrentPosition() {
-    if ((typeof hookedObj.fakeGeo !== 'undefined')) {
-      if (hookedObj.fakeGeo === true) {
-        hookedObj.tmp_successCallback({
-          coords: {
-            latitude: hookedObj.genLat,
-            longitude: hookedObj.genLon,
-            accuracy: 10,
-            altitude: null,
-            altitudeAccuracy: null,
-            heading: null,
-            speed: null,
-          },
-          timestamp: new Date().getTime(),
-        });
-      } else {
-        hookedObj.getCurrentPosition(hookedObj.tmp_successCallback, hookedObj.tmp_errorCallback, hookedObj.tmp_options);
-      }
-    } else {
-      setTimeout(waitGetCurrentPosition, WAIT_TIME);
-    }
-  }
-
-  function waitWatchPosition() {
-    if ((typeof hookedObj.fakeGeo !== 'undefined')) {
-      if (hookedObj.fakeGeo === true) {
-        navigator.getCurrentPosition(hookedObj.tmp2_successCallback, hookedObj.tmp2_errorCallback, hookedObj.tmp2_options);
-        return Math.floor(Math.random() * 10000); // random id
-      } else {
-        hookedObj.watchPosition(hookedObj.tmp2_successCallback, hookedObj.tmp2_errorCallback, hookedObj.tmp2_options);
-      }
-    } else {
-      setTimeout(waitWatchPosition, WAIT_TIME);
-    }
-  }
-
-
-
-  Object.getPrototypeOf(navigator.geolocation).getCurrentPosition = function (successCallback, errorCallback, options) {
-    hookedObj.tmp_successCallback = successCallback;
-    hookedObj.tmp_errorCallback = errorCallback;
-    hookedObj.tmp_options = options;
-    waitGetCurrentPosition();
-  };
-  Object.getPrototypeOf(navigator.geolocation).watchPosition = function (successCallback, errorCallback, options) {
-    hookedObj.tmp2_successCallback = successCallback;
-    hookedObj.tmp2_errorCallback = errorCallback;
-    hookedObj.tmp2_options = options;
-    waitWatchPosition();
-  };
-
-  const instantiate = (constructor, args) => {
-    const bind = Function.bind;
-    const unbind = bind.bind(bind);
-    return new (unbind(constructor, null).apply(null, args));
-  }
-
-  Blob = function (_Blob) {
-    function secureBlob(...args) {
-      const injectableMimeTypes = [
-        { mime: 'text/html', useXMLparser: false },
-        { mime: 'application/xhtml+xml', useXMLparser: true },
-        { mime: 'text/xml', useXMLparser: true },
-        { mime: 'application/xml', useXMLparser: true },
-        { mime: 'image/svg+xml', useXMLparser: true },
-      ];
-      let typeEl = args.find(arg => (typeof arg === 'object') && (typeof arg.type === 'string') && (arg.type));
-
-      if (typeof typeEl !== 'undefined' && (typeof args[0][0] === 'string')) {
-        const mimeTypeIndex = injectableMimeTypes.findIndex(mimeType => mimeType.mime.toLowerCase() === typeEl.type.toLowerCase());
-        if (mimeTypeIndex >= 0) {
-          let mimeType = injectableMimeTypes[mimeTypeIndex];
-          let injectedCode = `<script>(
-            ${hookGeo}
-          )();<\/script>`;
-    
-          let parser = new DOMParser();
-          let xmlDoc;
-          if (mimeType.useXMLparser === true) {
-            xmlDoc = parser.parseFromString(args[0].join(''), mimeType.mime); // For XML documents we need to merge all items in order to not break the header when injecting
-          } else {
-            xmlDoc = parser.parseFromString(args[0][0], mimeType.mime);
-          }
-
-          if (xmlDoc.getElementsByTagName("parsererror").length === 0) { // if no errors were found while parsing...
-            xmlDoc.documentElement.insertAdjacentHTML('afterbegin', injectedCode);
-    
-            if (mimeType.useXMLparser === true) {
-              args[0] = [new XMLSerializer().serializeToString(xmlDoc)];
-            } else {
-              args[0][0] = xmlDoc.documentElement.outerHTML;
-            }
-          }
-        }
-      }
-
-      return instantiate(_Blob, args); // arguments?
-    }
-
-    // Copy props and methods
-    let propNames = Object.getOwnPropertyNames(_Blob);
-    for (let i = 0; i < propNames.length; i++) {
-      let propName = propNames[i];
-      if (propName in secureBlob) {
-        continue; // Skip already existing props
-      }
-      let desc = Object.getOwnPropertyDescriptor(_Blob, propName);
-      Object.defineProperty(secureBlob, propName, desc);
-    }
-
-    secureBlob.prototype = _Blob.prototype;
-    return secureBlob;
-  }(Blob);
-
-  window.addEventListener('message', function (event) {
-    if (event.source !== window) {
-      return;
-    }
-    const message = event.data;
-    switch (message.method) {
-      case 'updateLocation':
-        if ((typeof message.info === 'object') && (typeof message.info.coords === 'object')) {
-          hookedObj.genLat = message.info.coords.lat;
-          hookedObj.genLon = message.info.coords.lon;
-          hookedObj.fakeGeo = message.info.fakeIt;
-        }
-        break;
-      default:
-        break;
-    }
-  }, false);
-  //]]>
-}hookGeo();})()</script>
-    
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CorrI2P</title>
+    <title>CorrI2P: Deep Image-to-Point Cloud Registration — Siyu Ren</title>
+    <link rel="canonical" href="https://rsy6318.github.io/CorrI2P.html">
+    <!-- Icons（与主页一致） -->
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon-180.png">
+    <meta name="description" content="CorrI2P: the first feature-based dense correspondence framework for 2D image-to-3D point cloud registration. IEEE T-CSVT 2022.">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="CorrI2P: Deep Image-to-Point Cloud Registration via Dense Correspondence">
+    <meta property="og:description" content="Dense 2D-3D correspondence with symmetric overlapping region detection and EPnP/RANSAC pose estimation for image-to-point-cloud registration.">
+    <meta property="og:image" content="https://rsy6318.github.io/CorrI2P/pipeline.png">
+    <meta property="og:url" content="https://rsy6318.github.io/CorrI2P.html">
     <!-- Bootstrap -->
     <link href="./CorrI2P/bootstrap-4.4.1.css" rel="stylesheet">
     <link rel="stylesheet" href="./CorrI2P/font-awesome.min.css">
+    <link rel="stylesheet" href="project.css">
 </head>
 
 <!-- cover -->
 
-<body data-new-gr-c-s-check-loaded="14.1001.0" data-gr-ext-installed="">
+<body>
+    <div class="project-backbar">
+        <div class="container">
+            <a href="./">&larr; Siyu Ren's Homepage</a>
+        </div>
+    </div>
     <section>
         <div class="jumbotron text-center mt-4">
             <div class="container">
@@ -164,16 +36,18 @@
                     <div class="col-12">
                         <h3>CorrI2P: Deep Image-to-Point Cloud Registration via Dense Correspondence
                         </h3>
-                        <h4 style="color:#5a6268;">TCSVT</h4>
-                        <!--<h4 style="color:#5a6268;">CVPR 2022</h4>-->
-                        <!-- <hr> -->
-                        <h6><a href="https://github.com/rsy6318" target="_blank">Siyu Ren</a><sup></sup>
+                        <h4 style="color:#5a6268;">IEEE T-CSVT 2022</h4>
+                        <div class="authors"><a href="https://github.com/rsy6318" target="_blank" rel="noopener">Siyu Ren</a><sup>1,2</sup>
                             &nbsp;&nbsp;&nbsp;&nbsp;
-                            <a href="https://scholars.cityu.edu.hk/en/persons/yiming-zeng(40f9839d-f840-4c0d-830a-6290458b3d24).html" target="_blank">Yming Zeng</a><sup></sup>
+                            <a href="https://scholars.cityu.edu.hk/en/persons/yiming-zeng(40f9839d-f840-4c0d-830a-6290458b3d24).html" target="_blank" rel="noopener">Yiming Zeng</a><sup>1</sup>
                             &nbsp;&nbsp;&nbsp;&nbsp;
-                            <a href="https://sites.google.com/site/junhuihoushomepage/biography" target="_blank">Junhui Hou</a><sup>*</sup>
+                            <a href="https://sites.google.com/site/junhuihoushomepage/biography" target="_blank" rel="noopener">Junhui Hou</a><sup>1*</sup>
                             &nbsp;&nbsp;&nbsp;&nbsp;
-                            <a href="http://jyxy.tju.edu.cn/cn/szdw/20110223/274.shtml" target="_blank">Xiaodong Chen</a><sup></sup>
+                            <a href="http://jyxy.tju.edu.cn/cn/szdw/20110223/274.shtml" target="_blank" rel="noopener">Xiaodong Chen</a><sup>2</sup>
+                            <p></p>
+                            <sup>1</sup>City University of Hong Kong
+                            &nbsp;&nbsp;&nbsp;
+                            <sup>2</sup>Tianjin University
                             &nbsp;&nbsp;&nbsp;&nbsp;
                             
                             <p></p>
@@ -181,21 +55,21 @@
 	            <p></p>
                             <ul class="nav nav-pills nav-justified">
                                 <li>
-                                    <a href="https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=9900350">
-                                        <img src="./CorrI2P/cover.png" height="60px">
-                                            <h4><strong>Paper</strong></h4>
+                                    <a href="https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&amp;arnumber=9900350" target="_blank" rel="noopener">
+                                        <img src="./CorrI2P/cover.png" height="60" alt="Paper">
+                                            <div class="link-label"><strong>Paper</strong></div>
                                     </a>
                                 </li>
                                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                 <li>
-                                    <a href="https://github.com/rsy6318/CorrI2P">
-                                        <img src="./CorrI2P/github.png" height="60px">
-                                            <h4><strong>Code</strong></h4>
+                                    <a href="https://github.com/rsy6318/CorrI2P" target="_blank" rel="noopener">
+                                        <img src="./CorrI2P/github.png" height="60" alt="Code">
+                                            <div class="link-label"><strong>Code</strong></div>
                                     </a>
                                 </li>
                                 
                             </ul>
-                    </h6></div>
+                    </div></div>
                 </div>
             </div>
         </div>
@@ -207,10 +81,13 @@
         <h3><b>Overall Framework</b></h3>
           <div class="row">
               <div class="col-12 text-center" id="pipeline">
-                  <image width="900" src="./CorrI2P/pipeline.png" allowfullscreen="" controls=""></image>
+                  <img class="figure" width="900" src="./CorrI2P/pipeline.png" alt="CorrI2P overall framework" loading="lazy">
                   <p class="text-justify">
-                    
-                  </br>
+                    CorrI2P is composed of three modules: a feature embedding module that maps the 2D image and the 3D point
+                    cloud into a shared high-dimensional feature space, a symmetric overlapping region detector that
+                    localizes where the image and the point cloud overlap, and a pose estimation module that establishes
+                    dense 2D-3D correspondence inside the overlapping region and solves for the camera pose with EPnP
+                    inside RANSAC.
                   </p>
               </div>
           </div>

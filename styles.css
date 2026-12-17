@@ -1,21 +1,15 @@
+html {
+    /* 固定导航栏高 56px，锚点跳转时给标题留出空间，避免被导航栏压住 */
+    scroll-padding-top: 76px;
+    scroll-behavior: smooth;
+}
+
 body {
     padding-top: 56px; /* Adjust for fixed navbar */
 }
 
-section {
-    padding: 60px 0;
-}
-
 .navbar {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.card {
-    transition: transform 0.2s;
-}
-
-.card:hover {
-    transform: translateY(-4px);
 }
 
 .list-group-item {
@@ -37,21 +31,14 @@ section {
     white-space: nowrap;
 }
 
-/* Ensure images and cards have the same height */
-.img-fluid.rounded {
-    object-fit: cover;
-    height: 100%;
-}
-
 /* Style for buttons */
 .btn-outline-primary, .btn-outline-secondary, .btn-outline-success {
     margin-right: 5px;
 }
 
-/* ---------- News 列表：一次显示 5 条、整体向上滚动推进 ---------- */
-/* 原生滚动 + scroll-snap：滚轮 / 触屏拖动 / 键盘都能用，每次吸附一条。
-   刻意不做自定义鼠标拖拽，也不用 user-select: none，
-   以保证 News 文字可以正常选中复制。 */
+/* ---------- News 列表：全部条目直接展开 ---------- */
+/* 原先固定高度 + 内部滚动，只能看到 5 条，较早的新闻几乎没人会滚到；
+   现在改为一次性展开，保留日期列与分隔线的视觉结构。 */
 .news-slider {
     background: #fff;
     border: 1px solid rgba(0, 0, 0, .08);
@@ -59,70 +46,18 @@ section {
     padding: .75rem 1.25rem;
 }
 
-/* 视口：一次显示 5 条（每条 2.15rem） */
 .news-list {
     list-style: none;
     margin: 0;
     padding: 0;
-    height: 10.75rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;   /* 滚到底不要带着整页滚 */
-    scroll-snap-type: y mandatory;
-    -webkit-overflow-scrolling: touch;  /* iOS 惯性滚动 */
 }
 
-/* 右侧细滚动条（Chrome / Edge / Safari）。
-   注意：这里刻意不用标准的 scrollbar-width / scrollbar-color——
-   Chrome 一旦看到 scrollbar-width，就会忽略下面全部 ::-webkit-scrollbar 规则，
-   退回带上下箭头的系统滚动条。标准属性只在 Firefox 里生效，见下方 @supports。 */
-.news-list::-webkit-scrollbar {
-    width: 8px;
-}
-
-.news-list::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.news-list::-webkit-scrollbar-thumb {
-    background-color: rgba(13, 110, 253, .38);
-    border-radius: 4px;
-}
-
-.news-list::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(13, 110, 253, .62);
-}
-
-/* 去掉滚动条两端的箭头按钮，只保留细滑条 */
-.news-list::-webkit-scrollbar-button {
-    display: none;
-    width: 0;
-    height: 0;
-}
-
-.news-list::-webkit-scrollbar-corner {
-    background: transparent;
-}
-
-/* Firefox：-moz-appearance 是 Firefox 独有属性，用它把标准滚动条属性
-   只作用在 Firefox 上，不影响 Chrome 对上面 ::-webkit-scrollbar 的使用 */
-@supports (-moz-appearance: none) {
-    .news-list {
-        scrollbar-width: thin;
-        scrollbar-color: rgba(13, 110, 253, .38) transparent;
-    }
-}
-
-.news-list:focus-visible {
-    outline: 2px solid #0d6efd;
-    outline-offset: 3px;
-}
-
+/* 行高随内容自适应，任意宽度下换行都不会被裁切 */
 .news-list .news-item {
-    height: 2.15rem;
     display: flex;
-    align-items: center;
-    gap: .6rem;
-    scroll-snap-align: start;
+    align-items: baseline;
+    gap: .75rem;
+    padding: .42rem 0;
 }
 
 /* 条目之间的细分隔线，让"多条列表"结构更清楚 */
@@ -134,39 +69,32 @@ section {
     flex: 0 0 3.75rem;
     font-weight: 600;
     font-size: .8rem;
-    line-height: 1.25;
+    line-height: 1.5;
     color: #0d6efd;
     font-variant-numeric: tabular-nums;
 }
 
 .news-text {
-    font-size: .82rem;
-    line-height: 1.3;
+    font-size: .875rem;
+    line-height: 1.5;
 }
 
-/* 小屏：条目改为自适应高度（防止换行后重叠），字号与行距进一步收紧，
-   吸附用 proximity，避免长条目被强行截断 */
+/* 小屏：日期列收窄，字号略降 */
 @media (max-width: 575.98px) {
-    .news-list {
-        height: 11.5rem;
-        scroll-snap-type: y proximity;
+    .news-slider {
+        padding: .75rem 1rem;
     }
 
     .news-list .news-item {
-        height: auto;
-        min-height: 2.3rem;
-        padding: .25rem 0;
-        align-items: flex-start;
+        gap: .5rem;
     }
 
     .news-date {
         flex: 0 0 3.25rem;
         font-size: .75rem;
-        line-height: 1.35;
     }
 
     .news-text {
-        font-size: .78rem;
-        line-height: 1.35;
+        font-size: .8rem;
     }
 }
